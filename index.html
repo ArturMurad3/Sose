@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="hy">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0b0912">
+<meta name="robots" content="noindex,nofollow">
+<title>Սոսե</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+Armenian:wght@400;500&family=Cormorant+Garamond:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root{ --bg:#0b0912; --cream:#f4ecdc; --gold:#e0b84a; --gold-line:rgba(205,170,100,.45); --dot:#3d3548; --muted:#9d95a8; }
+  *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+  html,body{height:100%;background:var(--bg);overflow:hidden;overscroll-behavior:none}
+  body{
+    font-family:'Noto Serif Armenian','Cormorant Garamond',Georgia,serif;color:var(--cream);user-select:none;-webkit-user-select:none;
+    background:
+      radial-gradient(120% 60% at 50% 0%, rgba(120,90,160,.14), transparent 60%),
+      radial-gradient(90% 50% at 50% 100%, rgba(200,160,90,.07), transparent 70%),
+      var(--bg);
+  }
+  .name{font-weight:400;font-size:clamp(38px,11.5vw,58px);line-height:1.15;color:var(--cream);
+    text-shadow:0 0 28px rgba(244,236,220,.3);text-align:center;letter-spacing:.04em}
+
+  /* ---------- գաղտնաբառի էկրան ---------- */
+  #gate{position:fixed;inset:0;z-index:50;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:26px;padding:24px;
+    background:radial-gradient(110% 60% at 50% 30%, rgba(120,90,160,.18), transparent 65%),var(--bg);transition:opacity .9s ease,visibility .9s}
+  #gate.hide{opacity:0;visibility:hidden}
+  #gate .name{opacity:0;animation:rise 1.3s ease .1s forwards}
+  .gline{width:1px;height:46px;background:linear-gradient(to bottom,transparent,var(--gold-line));opacity:0;animation:rise 1.2s ease .4s forwards}
+  .gate-label{font-size:14px;letter-spacing:.12em;color:var(--muted);text-align:center;opacity:0;animation:rise 1.2s ease .6s forwards}
+  .gate-form{display:flex;flex-direction:column;align-items:center;gap:16px;width:100%;max-width:280px;opacity:0;animation:rise 1.2s ease .8s forwards}
+  #pw{width:100%;padding:14px 16px;text-align:center;font-size:24px;letter-spacing:.5em;text-indent:.5em;color:var(--cream);
+    background:rgba(255,255,255,.04);border:1px solid rgba(224,184,74,.3);border-radius:16px;outline:none;font-family:'Cormorant Garamond',serif;
+    box-shadow:0 0 30px rgba(224,184,74,.08);transition:border-color .3s,box-shadow .3s;-webkit-user-select:text;user-select:text}
+  #pw:focus{border-color:rgba(224,184,74,.7);box-shadow:0 0 34px rgba(224,184,74,.22)}
+  #go{width:100%;padding:13px;border-radius:16px;border:1px solid rgba(224,184,74,.5);background:rgba(224,184,74,.12);color:var(--gold);
+    font-family:'Noto Serif Armenian',serif;font-size:16px;letter-spacing:.08em;cursor:pointer;transition:background .3s}
+  #go:active{background:rgba(224,184,74,.25)}
+  #err{min-height:20px;font-size:14px;color:#e58a8a;text-align:center}
+  .shake{animation:shake .45s}
+  @keyframes shake{20%,60%{transform:translateX(-8px)}40%,80%{transform:translateX(8px)}}
+
+  /* ---------- պատկերասրահ ---------- */
+  .vline{position:fixed;left:50%;top:0;bottom:0;width:1px;transform:translateX(-50%);z-index:0;display:none;
+    background:linear-gradient(to bottom,transparent 12%,var(--gold-line) 22%,var(--gold-line) 88%,transparent 100%)}
+  .page{position:relative;z-index:1;height:100%;display:none;flex-direction:column;align-items:center;
+    padding:calc(env(safe-area-inset-top,0px) + 6vh) 0 calc(env(safe-area-inset-bottom,0px) + 4vh)}
+  .page.show{display:flex}
+  .page .name{opacity:0;animation:rise 1.4s ease .1s forwards}
+  .stage{flex:1;width:100%;display:flex;align-items:center;justify-content:center;min-height:0;padding:3vh 0}
+  .card{position:relative;height:100%;max-height:70vh;aspect-ratio:3/4;max-width:76vw;border-radius:26px;overflow:hidden;
+    border:1px solid rgba(224,184,74,.22);box-shadow:0 18px 60px rgba(0,0,0,.65),0 0 60px rgba(224,184,74,.10);
+    background:#16121d;touch-action:pan-y;opacity:0;transform:translateY(18px) scale(.98);animation:card 1.3s cubic-bezier(.2,.8,.2,1) .5s forwards}
+  .track{display:flex;height:100%;will-change:transform;transition:transform .6s cubic-bezier(.22,.8,.24,1)}
+  .track.drag{transition:none}
+  .slide{flex:0 0 100%;height:100%;overflow:hidden}
+  .slide img{width:100%;height:100%;object-fit:cover;display:block;pointer-events:none;-webkit-user-drag:none;transform:scale(1.08);transition:transform 6s ease}
+  .slide.on img{transform:scale(1)}
+  .card::after{content:"";position:absolute;inset:0;border-radius:26px;pointer-events:none;box-shadow:inset 0 0 0 1px rgba(255,255,255,.05),inset 0 -60px 80px -50px rgba(0,0,0,.45)}
+  .dots{display:flex;gap:16px;align-items:center;height:20px;opacity:0;animation:rise 1.2s ease 1.2s forwards}
+  .dot{width:12px;height:12px;border-radius:50%;background:var(--dot);border:0;padding:0;cursor:pointer;transition:all .5s ease}
+  .dot.on{width:16px;height:16px;background:var(--gold);box-shadow:0 0 14px 2px rgba(224,184,74,.5)}
+  @keyframes rise{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+  @keyframes card{to{opacity:1;transform:none}}
+  @media (min-width:700px){ .card{max-width:min(46vh,420px)} }
+</style>
+</head>
+<body>
+
+<div id="gate">
+  <div class="name">Սոսե</div>
+  <div class="gline"></div>
+  <div class="gate-label">Մուտքագրեք գաղտնաբառը</div>
+  <form class="gate-form" id="form" autocomplete="off">
+    <input id="pw" type="password" inputmode="numeric" pattern="[0-9]*" maxlength="12" autocomplete="off" aria-label="Գաղտնաբառ">
+    <button id="go" type="submit">Բացել</button>
+    <div id="err"></div>
+  </form>
+</div>
+
+<div class="vline" id="vline"></div>
+<main class="page" id="page">
+  <div class="name">Սոսե</div>
+  <div class="stage"><div class="card" id="card"><div class="track" id="track"></div></div></div>
+  <div class="dots" id="dots"></div>
+</main>
+
+<script>
+  // Նկարները՝ ճիշտ այս հերթականությամբ
+  const photos = [
+    "images/01.jpg","images/02.jpg","images/03.jpg",
+    "images/04.jpg","images/05.jpg","images/06.jpg"
+  ];
+  // Որ հատվածն է երևում դեմքը (յուրաքանչյուր նկարի համար)
+  const focus = ['50% 62%','50% 50%','50% 25%','50% 55%','50% 40%','50% 35%'];
+
+  // Գաղտնաբառը (100225) պահված է SHA-256 հեշով, ոչ թե բաց տեքստով
+  const PW_HASH = "028d1d98ddabc266281208ed50f663247a2f98f9c1e463acf7987834b785b6b5";
+
+  const form = document.getElementById('form'), pw = document.getElementById('pw'),
+        err = document.getElementById('err');
+
+  async function sha256(text){
+    const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(text));
+    return [...new Uint8Array(buf)].map(b => b.toString(16).padStart(2,'0')).join('');
+  }
+
+  form.addEventListener('submit', async e => {
+    e.preventDefault();
+    err.textContent = '';
+    if(!window.crypto || !crypto.subtle){ err.textContent = 'Բացեք հղումը https-ով'; return; }
+    if(await sha256(pw.value.trim()) === PW_HASH){
+      pw.value = '';
+      startGallery();
+    }else{
+      err.textContent = 'Սխալ գաղտնաբառ';
+      form.classList.remove('shake'); void form.offsetWidth; form.classList.add('shake');
+      pw.value = ''; pw.focus();
+    }
+  });
+  setTimeout(() => pw.focus(), 900);
+
+  function startGallery(){
+    const gate = document.getElementById('gate');
+    document.getElementById('page').classList.add('show');
+    document.getElementById('vline').style.display = 'block';
+    gate.classList.add('hide'); setTimeout(() => gate.remove(), 1000);
+
+    const track = document.getElementById('track'), card = document.getElementById('card'), dotsEl = document.getElementById('dots');
+    let idx = 0;
+
+    photos.forEach((src,i) => {
+      const s = document.createElement('div'); s.className = 'slide';
+      const im = new Image(); im.src = src; im.alt = ''; im.draggable = false;
+      im.style.objectPosition = focus[i] || '50% 40%';
+      s.appendChild(im); track.appendChild(s);
+      const d = document.createElement('button'); d.className = 'dot';
+      d.setAttribute('aria-label', String(i+1)); d.onclick = () => go(i); dotsEl.appendChild(d);
+    });
+    const slides = [...track.children], dots = [...dotsEl.children];
+
+    function render(){
+      track.style.transform = 'translateX(' + (-idx*100) + '%)';
+      slides.forEach((s,i) => s.classList.toggle('on', i === idx));
+      dots.forEach((d,i) => d.classList.toggle('on', i === idx));
+    }
+    function go(i){ idx = Math.max(0, Math.min(photos.length-1, i)); render(); }
+
+    // Մատով սահեցում՝ նկարը հետևում է մատին
+    let sx=0, sy=0, dx=0, drag=false, lock=null;
+    card.addEventListener('pointerdown', e => {
+      drag = true; lock = null; sx = e.clientX; sy = e.clientY; dx = 0;
+      track.classList.add('drag'); card.setPointerCapture(e.pointerId);
+    });
+    card.addEventListener('pointermove', e => {
+      if(!drag) return;
+      dx = e.clientX - sx; const dy = e.clientY - sy;
+      if(lock === null && (Math.abs(dx) > 8 || Math.abs(dy) > 8)) lock = Math.abs(dx) > Math.abs(dy);
+      if(!lock) return;
+      let off = dx;
+      if((idx === 0 && dx > 0) || (idx === photos.length-1 && dx < 0)) off = dx * .3;
+      track.style.transform = 'translateX(calc(' + (-idx*100) + '% + ' + off + 'px))';
+    });
+    function end(){
+      if(!drag) return; drag = false; track.classList.remove('drag');
+      const t = Math.min(80, card.clientWidth * .18);
+      if(lock && dx < -t) go(idx+1); else if(lock && dx > t) go(idx-1); else render();
+    }
+    card.addEventListener('pointerup', end);
+    card.addEventListener('pointercancel', end);
+    document.addEventListener('keydown',
